@@ -1,0 +1,398 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     13959,        390]
+NotebookOptionsPosition[     12866,        365]
+NotebookOutlinePosition[     13267,        381]
+CellTagsIndexPosition[     13224,        378]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+   "===", "===", "===", "===", "===", "===", "===", "===", "===", "===", "===",
+     "===", "===", "===", "===", "===", "===", "===", "==="}], "*)"}], 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+    "Blended", " ", "Solver", " ", "Stability", " ", "Region", " ", 
+     "Analysis"}], "-", 
+    RowBox[{"CSV", " ", "Export"}]}], "*)"}], 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"Methods", ":", "Heun"}], ",", 
+    RowBox[{"Implicit", " ", "Midpoint"}], ",", "BDF2", ",", "Adams", "\[Dash]",
+     "Moulton2"}], "*)"}], 
+  RowBox[{"(*", " ", 
+   RowBox[{
+   "===", "===", "===", "===", "===", "===", "===", "===", "===", "===", "===",
+     "===", "===", "===", "===", "===", "===", "===", "==="}], "*)"}], 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"Amplification", " ", "factors", " ", "for", " ", 
+       RowBox[{"y", "'"}]}], "=", 
+      RowBox[{"\[Lambda]", " ", "y"}]}], ",", 
+     RowBox[{"z", "=", 
+      RowBox[{"h", " ", "\[Lambda]"}]}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"RHeun", "[", "z_", "]"}], ":=", 
+     RowBox[{"1", "+", "z", "+", 
+      RowBox[{
+       RowBox[{"z", "^", "2"}], "/", "2"}]}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"RMid", "[", "z_", "]"}], ":=", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"1", "+", 
+        RowBox[{"z", "/", "2"}]}], ")"}], "/", 
+      RowBox[{"(", 
+       RowBox[{"1", "-", 
+        RowBox[{"z", "/", "2"}]}], ")"}]}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"RBDF2", "[", "z_", "]"}], ":=", 
+     RowBox[{"1", "/", 
+      RowBox[{"(", 
+       RowBox[{"1", "-", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"2", "/", "3"}], ")"}], " ", "z"}], "+", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"1", "/", "6"}], ")"}], " ", 
+         RowBox[{"z", "^", "2"}]}]}], ")"}]}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"RAM2", "[", "z_", "]"}], ":=", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"1", "+", 
+        RowBox[{"z", "/", "2"}]}], ")"}], "/", 
+      RowBox[{"(", 
+       RowBox[{"1", "-", 
+        RowBox[{"z", "/", "2"}], "+", 
+        RowBox[{
+         RowBox[{"z", "^", "2"}], "/", "12"}]}], ")"}]}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Blended", " ", "amplification", " ", "factor"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"RBlend", "[", 
+      RowBox[{"z_", ",", 
+       RowBox[{"{", 
+        RowBox[{"w1_", ",", "w2_", ",", "w3_", ",", "w4_"}], "}"}]}], "]"}], ":=", 
+     RowBox[{
+      RowBox[{"w1", " ", 
+       RowBox[{"RHeun", "[", "z", "]"}]}], "+", 
+      RowBox[{"w2", " ", 
+       RowBox[{"RMid", "[", "z", "]"}]}], "+", 
+      RowBox[{"w3", " ", 
+       RowBox[{"RBDF2", "[", "z", "]"}]}], "+", 
+      RowBox[{"w4", " ", 
+       RowBox[{"RAM2", "[", "z", "]"}]}]}]}], ";"}], "\[IndentingNewLine]", 
+   "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Generate", " ", "all", " ", "valid", " ", "weight", " ", "combinations", 
+     " ", "summing", " ", "to", " ", "1"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"weights", "=", 
+     RowBox[{"Select", "[", 
+      RowBox[{
+       RowBox[{"Flatten", "[", 
+        RowBox[{
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"w1", ",", "w2", ",", "w3", ",", "w4"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"w1", ",", "0", ",", "1", ",", "0.1"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"w2", ",", "0", ",", "1", ",", "0.1"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"w3", ",", "0", ",", "1", ",", "0.1"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"w4", ",", "0", ",", "1", ",", "0.1"}], "}"}]}], "]"}], ",",
+          "3"}], "]"}], ",", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Abs", "[", 
+          RowBox[{
+           RowBox[{"Total", "[", "#", "]"}], "-", "1"}], "]"}], "<", 
+         RowBox[{"10", "^", 
+          RowBox[{"-", "6"}]}]}], "&"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+     "Monte", " ", "Carlo", " ", "area", " ", "estimator", " ", "for", " ", 
+      "stability", " ", "region"}], "|", "R", "|", " ", 
+     RowBox[{"<=", "1"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stabilityArea", "[", 
+      RowBox[{"w_", ",", 
+       RowBox[{"bounds_", ":", "10"}], ",", 
+       RowBox[{"samples_", ":", 
+        RowBox[{"2", "*", 
+         RowBox[{"10", "^", "4"}]}]}]}], "]"}], ":=", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"pts", ",", "Rvals", ",", "inside"}], "}"}], ",", 
+       RowBox[{
+        RowBox[{"pts", "=", 
+         RowBox[{"RandomReal", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", "bounds"}], ",", "bounds"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"samples", ",", "2"}], "}"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"Rvals", "=", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Abs", "[", 
+            RowBox[{"RBlend", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"#", "[", 
+                RowBox[{"[", "1", "]"}], "]"}], "+", 
+               RowBox[{"I", " ", 
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}]}]}], ",", "w"}], "]"}], "]"}],
+            "&"}], "/@", "pts"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"inside", "=", 
+         RowBox[{"Count", "[", 
+          RowBox[{"Rvals", ",", 
+           RowBox[{"x_", "/;", 
+            RowBox[{"x", "<=", "1"}]}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"N", "[", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"inside", "/", "samples"}], ")"}], "*", 
+          RowBox[{"(", 
+           RowBox[{"4", " ", 
+            RowBox[{"bounds", "^", "2"}]}], ")"}]}], "]"}]}]}], "]"}]}], 
+    ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Evaluate", " ", "stability", " ", "region", " ", "area", " ", "for", " ",
+      "all", " ", "weight", " ", "sets"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<Evaluating stability regions...\>\"", "]"}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{"results", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"w", ",", 
+         RowBox[{"stabilityArea", "[", "w", "]"}]}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"w", ",", "weights"}], "}"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<Done!\>\"", "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Sort", " ", "by", " ", "descending", " ", "stability", " ", "area"}], 
+    "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"sorted", "=", 
+     RowBox[{"Reverse", "@", 
+      RowBox[{"SortBy", "[", 
+       RowBox[{"results", ",", "Last"}], "]"}]}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Prepare", " ", "data", " ", "for", " ", "export"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"csvData", "=", 
+     RowBox[{"Prepend", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"w", "[", 
+            RowBox[{"[", "1", "]"}], "]"}], ",", 
+           RowBox[{"w", "[", 
+            RowBox[{"[", "2", "]"}], "]"}], ",", 
+           RowBox[{"w", "[", 
+            RowBox[{"[", "3", "]"}], "]"}], ",", 
+           RowBox[{"w", "[", 
+            RowBox[{"[", "4", "]"}], "]"}], ",", 
+           RowBox[{"N", "[", "area", "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"w", ",", "area"}], "}"}], ",", "sorted"}], "}"}]}], 
+        "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<Heun\>\"", ",", "\"\<Midpoint\>\"", ",", "\"\<BDF2\>\"", 
+         ",", "\"\<AM2\>\"", ",", "\"\<EstimatedArea\>\""}], "}"}]}], "]"}]}],
+     ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Export", " ", "to", " ", "CSV", " ", "in", " ", "notebook", " ", 
+     "directory"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"Export", "[", 
+    RowBox[{
+     RowBox[{"FileNameJoin", "[", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"NotebookDirectory", "[", "]"}], 
+        ",", "\"\<blended_solver_stability.csv\>\""}], "}"}], "]"}], ",", 
+     "csvData", ",", "\"\<CSV\>\""}], "]"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<CSV exported to: \>\"", ",", 
+      RowBox[{"FileNameJoin", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"NotebookDirectory", "[", "]"}], 
+         ",", "\"\<blended_solver_stability.csv\>\""}], "}"}], "]"}]}], "]"}],
+     ";"}], "\n"}]}]], "Input",
+ CellChangeTimes->{{3.969357139295578*^9, 3.969357139295578*^9}},
+ CellLabel->
+  "In[221]:=",ExpressionUUID->"fb9a2884-4f80-a34e-88ad-142ac13a5847"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData["\<\"Evaluating stability regions...\"\>"], "Print",
+ CellChangeTimes->{3.9693571418195*^9},
+ CellLabel->
+  "During evaluation of \
+In[221]:=",ExpressionUUID->"0c52226f-b15b-704b-b067-798094e41cf4"],
+
+Cell[BoxData["\<\"Done!\"\>"], "Print",
+ CellChangeTimes->{3.9693573790278187`*^9},
+ CellLabel->
+  "During evaluation of \
+In[221]:=",ExpressionUUID->"7526825d-9a11-1940-ad04-3de10ef9e455"]
+}, Open  ]],
+
+Cell[BoxData[
+ TemplateBox[{
+  "Table", "write", 
+   "\"Tag \\!\\(\\*RowBox[{\\\"List\\\"}]\\) in \\!\\(\\*RowBox[{\\\"{\\\", \
+RowBox[{\\\"w\\\", \\\",\\\", \\\"area\\\"}], \\\"}\\\"}]\\) is Protected.\"",
+    2, 233, 91, 34247302123703759214, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{3.9693573790437145`*^9},
+ CellLabel->
+  "During evaluation of \
+In[221]:=",ExpressionUUID->"5d71dc2b-92cb-3f46-b990-2eae4f9a5678"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "Table", "write", 
+   "\"Tag \\!\\(\\*RowBox[{\\\"List\\\"}]\\) in \\!\\(\\*RowBox[{\\\"{\\\", \
+RowBox[{\\\"w\\\", \\\",\\\", \\\"area\\\"}], \\\"}\\\"}]\\) is Protected.\"",
+    2, 233, 92, 34247302123703759214, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{3.9693573790507336`*^9},
+ CellLabel->
+  "During evaluation of \
+In[221]:=",ExpressionUUID->"747b5964-396a-fb4e-98ba-a66f0b460081"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "Table", "itform", 
+   "\"Argument \\!\\(\\*RowBox[{\\\"{\\\", RowBox[{RowBox[{\\\"w\\\", \\\"\
+\[LeftDoubleBracket]\\\", \\\"1\\\", \\\"\[RightDoubleBracket]\\\"}], \\\",\\\
+\", RowBox[{\\\"w\\\", \\\"\[LeftDoubleBracket]\\\", \\\"2\\\", \\\"\
+\[RightDoubleBracket]\\\"}], \\\",\\\", RowBox[{\\\"w\\\", \\\"\
+\[LeftDoubleBracket]\\\", \\\"3\\\", \\\"\[RightDoubleBracket]\\\"}], \\\",\\\
+\", RowBox[{\\\"w\\\", \\\"\[LeftDoubleBracket]\\\", \\\"4\\\", \\\"\
+\[RightDoubleBracket]\\\"}], \\\",\\\", RowBox[{\\\"N\\\", \\\"[\\\", \
+\\\"area\\\", \\\"]\\\"}]}], \\\"}\\\"}]\\) at position \
+\\!\\(\\*RowBox[{\\\"2\\\"}]\\) does not have the correct form for an \
+iterator.\"", 2, 233, 93, 34247302123703759214, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{3.969357379123205*^9},
+ CellLabel->
+  "During evaluation of \
+In[221]:=",ExpressionUUID->"c3e4fe07-a378-c54d-87b9-9da6852c6e6d"],
+
+Cell[BoxData["\<\"C:\\\\Users\\\\Aanju\\\\OneDrive\\\\Documentos\\\\Wolfram\\\
+\\blended_solver_stability.csv\"\>"], "Output",
+ CellChangeTimes->{3.969357379298872*^9},
+ CellLabel->
+  "Out[234]=",ExpressionUUID->"f0be4401-4378-cf4a-af01-53d0a87aa5cb"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"CSV exported to: \"\>", 
+   "\[InvisibleSpace]", "\<\"C:\\\\Users\\\\Aanju\\\\OneDrive\\\\Documentos\\\
+\\Wolfram\\\\blended_solver_stability.csv\"\>"}],
+  SequenceForm[
+  "CSV exported to: ", 
+   "C:\\Users\\Aanju\\OneDrive\\Documentos\\Wolfram\\blended_solver_stability.\
+csv"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9693573794582787`*^9},
+ CellLabel->
+  "During evaluation of \
+In[221]:=",ExpressionUUID->"0e5d45dc-5f86-d74d-b418-2a19ec84f9b1"]
+}, Open  ]]
+},
+WindowSize->{1070.25, 652.5},
+WindowMargins->{{0, Automatic}, {Automatic, 0}},
+FrontEndVersion->"14.3 for Microsoft Windows (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"6b82741c-346c-a349-b0c3-d1f34c14e7de"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 9192, 258, 751, "Input",ExpressionUUID->"fb9a2884-4f80-a34e-88ad-142ac13a5847"],
+Cell[CellGroupData[{
+Cell[9793, 284, 211, 4, 22, "Print",ExpressionUUID->"0c52226f-b15b-704b-b067-798094e41cf4"],
+Cell[10007, 290, 189, 4, 22, "Print",ExpressionUUID->"7526825d-9a11-1940-ad04-3de10ef9e455"]
+}, Open  ]],
+Cell[10211, 297, 458, 11, 26, "Message",ExpressionUUID->"5d71dc2b-92cb-3f46-b990-2eae4f9a5678"],
+Cell[10672, 310, 458, 11, 26, "Message",ExpressionUUID->"747b5964-396a-fb4e-98ba-a66f0b460081"],
+Cell[11133, 323, 951, 18, 26, "Message",ExpressionUUID->"c3e4fe07-a378-c54d-87b9-9da6852c6e6d"],
+Cell[12087, 343, 251, 4, 32, "Output",ExpressionUUID->"f0be4401-4378-cf4a-af01-53d0a87aa5cb"],
+Cell[12341, 349, 509, 13, 22, "Print",ExpressionUUID->"0e5d45dc-5f86-d74d-b418-2a19ec84f9b1"]
+}, Open  ]]
+}
+]
+*)
+
